@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--ink:#1a1a1a;--ink2:#5c5c5c;--grid:#e8e8e8;--f:#257de0;--t:#f47230;--r:#00a37f;--m:#8a8a8a}
+*{box-sizing:border-box}
+body{margin:0;width:1920px;height:1080px;background:#fff;color:var(--ink);font:22px/1.4 Inter,sans-serif;padding:48px 80px 0}
+h1{font:700 44px/1.1 "Inter Display",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--ink2);font-size:24px;margin:0}
+.leg{display:flex;gap:34px;margin-top:16px;font-size:21px}.leg span{display:flex;align-items:center;gap:10px}.leg i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.row{display:grid;grid-template-columns:1080px 1fr;gap:70px;margin-top:18px}
+h2{font:600 24px/1.2 Inter,sans-serif;margin:0 0 4px}.h2s{color:var(--ink2);font-size:19px;margin:0}
+svg text{font-family:Inter,sans-serif}
+.foot{position:absolute;left:80px;right:80px;bottom:26px;color:var(--ink2);font-size:16.5px;line-height:1.45}
+</style>
+<h1>Value won on return. Per unit of risk, low volatility and slow trend rules won.</h1>
+<p class="sub">Twelve strategies, $1 invested January 2000 – September 2026, US equities, before costs</p>
+<div class="leg"><span><i style="background:var(--f)"></i>Fundamental stock picks</span><span><i style="background:var(--t)"></i>Technical stock picks</span><span><i style="background:var(--r)"></i>Trading rules on the S&amp;P 500</span><span><i style="background:var(--m)"></i>S&amp;P 500, buy and hold</span></div>
+<div class="row">
+  <div><h2>Return vs worst fall</h2><p class="h2s">Annual return against the largest peak-to-trough loss</p><svg id="sc" width="1080" height="690"></svg></div>
+  <div><h2>Return per unit of risk</h2><p class="h2s">Sharpe ratio: return above T-bills ÷ volatility</p><svg id="bar" width="610" height="690"></svg></div>
+</div>
+<div class="foot">Stock picks: top 20% of US stocks on each signal, value-weighted (Kenneth French data library). Trading rules: SPY when the rule is on, T-bills otherwise, signal applied the next day (Yahoo Finance). Monthly data, before trading costs and taxes. No strategy's return lead over the S&amp;P 500 is statistically significant (all t &lt; 2); the risk differences are clearer.</div>
+<script>
+const D=__RR__;
+const FAM={'Value (book-to-market)':'f','Earnings yield':'f','Profitability':'f','Low investment':'f','Momentum (12-month)':'t','Low volatility':'t','Short-term reversal':'t','S&P 500 (buy & hold)':'m','200-day moving average':'r','Golden cross (50/200)':'r','MACD (12/26/9)':'r','12-month trend':'r'};
+const esc=s=>s.replace(/&/g,'&amp;');
+// label placement: [dx, dy, anchor]
+const LP={'Value (book-to-market)':[0,-22,'middle'],'Earnings yield':[-14,-12,'end'],'Low investment':[14,8,'start'],'Profitability':[-6,-20,'start'],'Momentum (12-month)':[14,-2,'start'],
+'Low volatility':[-18,-14,'end'],'Short-term reversal':[-14,8,'end'],'S&P 500 (buy & hold)':[14,8,'start'],'200-day moving average':[14,8,'start'],'Golden cross (50/200)':[14,22,'start'],'12-month trend':[14,-10,'start'],'MACD (12/26/9)':[14,8,'start']};
+{ const W=1080,H=690,L=80,R=44,T=20,B=70, x0=0,x1=0.8,y0=0.04,y1=0.13;
+  const X=v=>L+(W-L-R)*(v-x0)/(x1-x0), Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0)); let g='';
+  const sp=D['S&P 500 (buy & hold)'];
+  g+=`<rect x="${X(0)}" y="${Y(y1)}" width="${X(-sp[1])-X(0)}" height="${Y(sp[0])-Y(y1)}" fill="#f2f7f5"/>`;
+  g+=`<text x="${X(0)+16}" y="${Y(y1)+30}" font-size="19" fill="#1d6b55" font-weight="600">More return, smaller worst fall than the S&amp;P 500</text>`;
+  for(let v=0;v<=0.8001;v+=0.1) g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="var(--grid)"/><text x="${X(v)}" y="${H-B+30}" text-anchor="middle" font-size="19" fill="var(--ink2)">${v?'−':''}${Math.round(v*100)}%</text>`;
+  for(let v=0.04;v<=0.1301;v+=0.01) g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-12}" y="${Y(v)+7}" text-anchor="end" font-size="19" fill="var(--ink2)">${Math.round(v*100)}%</text>`;
+  g+=`<line x1="${X(-sp[1])}" x2="${X(-sp[1])}" y1="${T}" y2="${H-B}" stroke="#9a9a9a" stroke-dasharray="5 5"/><line x1="${L}" x2="${W-R}" y1="${Y(sp[0])}" y2="${Y(sp[0])}" stroke="#9a9a9a" stroke-dasharray="5 5"/>`;
+  g+=`<text x="${(L+W-R)/2}" y="${H-12}" text-anchor="middle" font-size="20" fill="var(--ink)">Worst fall (maximum drawdown) →</text>`;
+  g+=`<text transform="translate(18 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="20" fill="var(--ink)">Return per year →</text>`;
+  for(const [k,[c,dd]] of Object.entries(D)){ const x=X(-dd),y=Y(c),[dx,dy,an]=LP[k];
+    g+=`<circle cx="${x}" cy="${y}" r="11" fill="var(--${FAM[k]})" stroke="#fff" stroke-width="2.5"/>`;
+    g+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${an}" font-size="20" fill="var(--ink)" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${esc(k)} <tspan fill="var(--ink2)">${(c*100).toFixed(1)}%</tspan></text>`; }
+  document.getElementById('sc').innerHTML=g; }
+{ const W=610,H=690,L=280,R=70,T=10,B=70; const e=Object.entries(D).sort((a,b)=>b[1][2]-a[1][2]); const n=e.length, s=(H-T-B)/n, bh=s*.66, X=v=>L+(W-L-R)*v/0.75; let g='';
+  for(let v=0;v<=0.6001;v+=0.2) g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="var(--grid)"/><text x="${X(v)}" y="${H-B+30}" text-anchor="middle" font-size="19" fill="var(--ink2)">${v.toFixed(1)}</text>`;
+  e.forEach(([k,v],i)=>{ const y=T+i*s+(s-bh)/2, nm=k.replace(' (book-to-market)','').replace(' (12-month)','').replace(' (buy & hold)','').replace('200-day moving average','200-day moving avg.');
+    g+=`<rect x="${L}" y="${y}" width="${X(v[2])-L}" height="${bh}" rx="3" fill="var(--${FAM[k]})"/>`;
+    g+=`<text x="${L-12}" y="${y+bh/2+7}" text-anchor="end" font-size="20" fill="var(--ink)" ${k.startsWith('S&P')?'font-weight="700"':''}>${esc(nm)}</text>`;
+    g+=`<text x="${X(v[2])+10}" y="${y+bh/2+7}" font-size="20" font-weight="700" fill="var(--ink)">${v[2].toFixed(2)}</text>`; });
+  g+=`<text x="${(L+W-R)/2}" y="${H-12}" text-anchor="middle" font-size="20" fill="var(--ink)">Sharpe ratio →</text>`;
+  document.getElementById('bar').innerHTML=g; }
+</script>

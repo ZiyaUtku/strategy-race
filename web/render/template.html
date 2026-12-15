@@ -1,0 +1,151 @@
+<title>Strategy Race 2000–2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a classic statistical chart, white page, newspaper graphics-desk restraint
+   IDEA a bar chart race: twelve strategies re-sort month by month as $1 grows
+   PICTURE horizontal bars coloured by family (fundamental, technical, trading rule, market), date counter in the corner
+   COLOUR white ground, near-black ink, blue / orange / green families, grey market
+   TYPE Inter Display 700 + Inter (system fallbacks)
+   LAYOUT title and family legend on top, race full width, controls under it, standings table below; phone stacks the same order */
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--ink2:#5c5c5c;--rule:#d9d9d9;--grid:#ececec;--f:#257de0;--t:#f47230;--r:#00a37f;--m:#8a8a8a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,3.6vw,44px)/1.08 "Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px;max-width:22em}
+.sub{color:var(--ink2);margin:0;max-width:70ch}
+.leg{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:15px}
+.leg span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.leg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.fig{position:relative;height:clamp(460px,66vh,680px);margin-top:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,system-ui,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+button,select{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid #b9b9b9;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--f);outline-offset:2px}
+#play{min-width:108px;background:var(--ink);color:#fff;border-color:var(--ink)}
+.slide{flex:1 1 260px;display:flex}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px;cursor:pointer}
+label{color:var(--ink2);font-size:14px;display:flex;align-items:center;gap:8px}
+h2{font:700 22px/1.2 "Inter Display",Inter,system-ui,sans-serif;margin:0 0 4px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;color:var(--ink2);text-align:right;padding:8px 10px;border-bottom:1px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+td{padding:9px 10px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2),td.def,th.def{text-align:left}
+td.def{white-space:normal;color:var(--ink2);font-size:14px;min-width:18em}
+tbody tr{cursor:pointer}tr.off{opacity:.35}tbody tr:hover{background:#f6f6f6}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.note{color:var(--ink2);font-size:14px;margin:14px 0 0;max-width:110ch}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}th{white-space:normal}td:nth-child(2){white-space:normal}td.def,th.def,.sw{display:none}.leg{font-size:14px}}
+/* video mode: 1920 x 1080 */
+.video body{width:1920px;height:1080px;overflow:hidden}
+.video .band{padding:46px 80px 30px}.video .wrap{max-width:none}
+.video h1{font-size:46px;max-width:none}.video .sub{font-size:24px;max-width:none}
+.video .leg{font-size:22px;gap:10px 34px;margin-top:16px}.video .leg i{width:20px;height:20px}
+.video .fig{height:790px;margin-top:10px}
+.video .ctl,.video #table{display:none}
+.vfoot{display:none;color:var(--ink2);font-size:17px;margin-top:4px}.video .vfoot{display:block}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Growth of $1 invested in January 2000</h1>
+  <p class="sub">Fundamental stock picks vs technical stock picks vs trading rules on the S&amp;P 500, before costs.</p>
+  <div class="leg"><span><i style="background:var(--f)"></i>Fundamental stock picks</span><span><i style="background:var(--t)"></i>Technical stock picks</span><span><i style="background:var(--r)"></i>Trading rules on the S&amp;P 500</span><span><i style="background:var(--m)"></i>S&amp;P 500, buy and hold</span></div>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Bar chart race of twelve investment strategies since 2000"></svg></div>
+  <div class="vfoot">Stock picks: top 20% of US stocks on each signal, value-weighted (Kenneth French data library). Trading rules: SPY when the rule is on, T-bills otherwise (Yahoo Finance prices). Returns before costs and taxes.</div>
+  <div class="ctl">
+    <button id="play" type="button">▶ Play</button>
+    <div class="slide"><input id="slider" type="range" min="0" step="1" aria-label="Month"></div>
+    <label>Speed <select id="speed"><option value="6">Slow</option><option value="10" selected>Normal</option><option value="24">Fast</option></select></label>
+  </div>
+</div></div>
+
+<div class="band" id="table" style="padding-top:6px"><div class="wrap">
+  <h2 id="tabh">Standings</h2>
+  <p class="sub" style="font-size:14px">From January 2000 to the date on the chart. Click a row to hide or show its bar.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Strategy</th><th>$1 grew to</th><th>Return p.a.</th><th>Volatility</th><th>Max drawdown</th><th class="def">Rule</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="note">Stock picks hold the top 20% of US stocks on each signal, value-weighted, from the Kenneth French data library (momentum and reversal combine two deciles). Trading rules hold SPY (dividends reinvested) when the rule is on and one-month T-bills otherwise, with the signal taken at one day's close and applied from the next day. Returns are before trading costs and taxes; the MACD rule switches over 500 times, so costs would hit it hardest. Past returns; not investment advice.</p>
+</div></div>
+
+<script>
+{
+const D = __DATA__;
+const FAM = {'Value (book-to-market)':'f','Earnings yield':'f','Profitability':'f','Low investment':'f','Momentum (12-month)':'t','Low volatility':'t','Short-term reversal':'t',
+  'S&P 500 (buy & hold)':'m','200-day moving average':'r','Golden cross (50/200)':'r','MACD (12/26/9)':'r','12-month trend':'r'};
+const DEF = {'Value (book-to-market)':'Cheapest 20% by book-to-market','Earnings yield':'Top 20% by earnings / price','Profitability':'Top 20% by operating profitability','Low investment':'20% with the lowest asset growth',
+  'Momentum (12-month)':'Top 20% by return over the past 12 months, skipping the last','Low volatility':'20% with the lowest recent daily-return variance','Short-term reversal':'Biggest 20% of losers over the past month',
+  'S&P 500 (buy & hold)':'SPY, always invested','200-day moving average':'SPY when its price is above the 200-day average','Golden cross (50/200)':'SPY when the 50-day average is above the 200-day',
+  'MACD (12/26/9)':'SPY when the MACD line is above its signal line','12-month trend':'SPY when its 12-month return beats T-bills (checked monthly)'};
+const NAMES = Object.keys(D.series), N = D.series[NAMES[0]].length;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = id => document.getElementById(id);
+const video = location.hash === '#video';
+if (video) document.documentElement.classList.add('video');
+const W = NAMES.map(n => { const w = [1]; for (const r of D.series[n]) w.push(w[w.length - 1] * (1 + r)); return w; });
+let t = video ? 0 : N, playing = false; const hidden = new Set(); const svg = $('svg'), fig = $('fig');
+const lab = i => { if (i <= 0) return 'Jan 2000'; const k = i - 1; return `${MON[k % 12]} ${2000 + Math.floor(k / 12)}`; };
+const fmt = v => '$' + (v >= 10 ? v.toFixed(1) : v.toFixed(2));
+const esc = s => s.replace(/&/g, '&amp;');
+const val = (i, x) => { const a = Math.floor(x), b = Math.min(a + 1, N), f = x - a; return Math.exp(Math.log(W[i][a]) * (1 - f) + Math.log(W[i][b]) * f); };
+const ranks = k => { const o = NAMES.map((_, i) => i).filter(i => !hidden.has(i)).sort((a, b) => W[b][k] - W[a][k]); const r = {}; o.forEach((i, j) => r[i] = j); return r; };
+const nice = m => { const p = 10 ** Math.floor(Math.log10(m)), s = m / p; return (s < 1.5 ? 1 : s < 3.5 ? 2 : s < 7.5 ? 5 : 10) * p; };
+const rankAt = x => { const v = NAMES.map((_, i) => i).filter(i => !hidden.has(i)).sort((a, b) => val(b, x) - val(a, x)); const r = {}; v.forEach((i, j) => r[i] = j); return r; };
+
+function draw() {
+  const w = fig.clientWidth, h = fig.clientHeight, sm = w < 640 && !video;
+  const LBL = video ? 330 : sm ? 118 : 230, R = video ? 150 : sm ? 64 : 90, T = video ? 44 : 30, B = video ? 8 : sm ? 48 : 6;
+  const vis = NAMES.map((_, i) => i).filter(i => !hidden.has(i)), n = vis.length;
+  const tc = Math.min(t, N), pos = {}; for (const i of vis) pos[i] = 0;
+  { const k0 = Math.floor(tc), f = tc - k0, e = f * f * (3 - 2 * f), ra = rankAt(k0), rb = rankAt(Math.min(k0 + 1, N)); for (const i of vis) pos[i] = ra[i] + (rb[i] - ra[i]) * e; }   // eased overtakes within each month
+  const vals = {}; let mx = 0; for (const i of vis) { vals[i] = val(i, tc); mx = Math.max(mx, vals[i]); }
+  const xmax = Math.max(2, mx * 1.08), X = v => LBL + (w - LBL - R) * v / xmax;
+  const slot = (h - T - B) / n, bh = slot * 0.74, fs = video ? 25 : sm ? 12 : 14;
+  let g = '', st = nice(xmax / (sm ? 3 : 6));
+  for (let v = 0; v <= xmax; v += st) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T - 8}" y2="${h - B}" stroke="var(--grid)"/><text x="${X(v)}" y="${T - 16}" text-anchor="middle" font-size="${fs * .9}" fill="var(--ink2)">$${+v.toFixed(2)}</text>`;
+  g += `<line x1="${X(1)}" x2="${X(1)}" y1="${T - 8}" y2="${h - B}" stroke="var(--ink2)" stroke-dasharray="4 4"/>`;
+  for (const i of [...vis].sort((p, q) => vals[p] - vals[q])) {                 // leader drawn last, on top
+    const op = Math.max(0, Math.min(1, 1 - (Math.abs(pos[i] - Math.round(pos[i])) - 0.12) / 0.18));   // labels fade briefly while bars pass
+    const y = T + slot * pos[i] + (slot - bh) / 2, v = vals[i], c = `var(--${FAM[NAMES[i]]})`;
+    const nm = sm ? NAMES[i].replace(/ \(.*\)/, '').replace('200-day moving average', '200-day MA').replace('Short-term reversal', 'ST reversal') : NAMES[i];
+    g += `<rect x="${LBL}" y="${y}" width="${Math.max(1, X(v) - LBL)}" height="${bh}" fill="${c}" rx="3"/>`;
+    g += `<text x="${LBL - 10}" y="${y + bh / 2 + fs * .35}" text-anchor="end" font-size="${fs}" fill="var(--ink)" opacity="${op}">${esc(nm)}</text>`;
+    g += `<text x="${X(v) + 8}" y="${y + bh / 2 + fs * .35}" font-size="${fs}" font-weight="700" fill="var(--ink)" opacity="${op}">${fmt(v)}</text>`;
+  }
+  const ds = video ? 92 : sm ? 34 : 56;
+  g += `<text x="${sm ? w - 4 : w - R}" y="${sm ? h - 8 : h - B - 14}" text-anchor="end" font-size="${ds}" font-weight="700" fill="#bdbdbd" font-family="Inter Display,Inter,sans-serif">${lab(Math.round(Math.min(t, N)))}</text>`;
+  svg.innerHTML = g;
+}
+
+function stats(i, k) {
+  const p = W[i].slice(0, k + 1); if (p.length < 3) return null; const r = p.slice(1).map((v, j) => v / p[j] - 1);
+  const m = r.reduce((s, x) => s + x, 0) / r.length, sd = Math.sqrt(r.reduce((s, x) => s + (x - m) ** 2, 0) / (r.length - 1));
+  let pk = 1, dd = 0; for (const v of p) { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }
+  return { end: p[p.length - 1], cagr: p[p.length - 1] ** (12 / r.length) - 1, vol: sd * Math.sqrt(12), dd };
+}
+function table() {
+  if (video) return; const k = Math.round(Math.min(t, N)), pc = v => (v * 100).toFixed(1) + '%';
+  const rows = NAMES.map((nm, i) => ({ nm, i, s: stats(i, k) })).filter(r => r.s).sort((a, b) => b.s.end - a.s.end);
+  $('tabh').textContent = `Standings, ${lab(k)}`;
+  $('tb').innerHTML = rows.map((r, j) => `<tr data-i="${r.i}" class="${hidden.has(r.i) ? 'off' : ''}"><td>${j + 1}</td><td><span class="sw" style="background:var(--${FAM[r.nm]})"></span>${esc(r.nm)}</td><td>${fmt(r.s.end)}</td><td>${pc(r.s.cagr)}</td><td>${pc(r.s.vol)}</td><td>${pc(r.s.dd)}</td><td class="def">${esc(DEF[r.nm])}</td></tr>`).join('');
+}
+const render = () => { draw(); table(); };
+const sl = $('slider'); sl.max = N; sl.value = t;
+$('tb').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr) return; const i = +tr.dataset.i; hidden.has(i) ? hidden.delete(i) : (hidden.size < NAMES.length - 1 && hidden.add(i)); render(); });
+sl.addEventListener('input', () => { t = +sl.value; stop(); render(); });
+let last = 0, raf = 0;
+function tick(ts) { if (!playing) return; const dt = last ? (ts - last) / 1000 : 0; last = ts; const k0 = Math.floor(t);
+  t = Math.min(t + dt * +$('speed').value, N); sl.value = Math.floor(t); draw(); if (Math.floor(t) !== k0) table();
+  if (t >= N) { stop(); render(); return; } raf = requestAnimationFrame(tick); }
+function stop() { playing = false; cancelAnimationFrame(raf); $('play').textContent = '▶ Play'; }
+$('play').addEventListener('click', () => { if (playing) return stop(); if (t >= N) t = 0; playing = true; last = 0; $('play').textContent = '❚❚ Pause'; raf = requestAnimationFrame(tick); });
+window.setFrame = x => { t = x; draw(); };
+const ro = new ResizeObserver(render); ro.observe(fig);
+render();
+}
+</script>
